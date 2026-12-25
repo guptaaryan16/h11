@@ -1118,3 +1118,18 @@ def test_special_exceptions_for_lost_connection_in_message_body() -> None:
     with pytest.raises(RemoteProtocolError) as excinfo:
         c.next_event()
     assert "incomplete chunked read" in str(excinfo.value)
+
+
+def test_rejected_switch_proposal_does_not_leak() -> None:
+    c = Connection(CLIENT)
+    c.send(Request(method="GET", target="/", headers=[("Host", "a")]))
+    c.send(EndOfMessage())
+    with pytest.raises(LocalProtocolError):
+        c.send(Request(method="CONNECT", target="a:443", headers=[("Host", "a")]))
+    assert c._cstate.pending_switch_proposals == set()
+    c.receive_data(b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello")
+    event = c.next_event()
+    assert type(event) is Response
+    assert c.states[SERVER] is SEND_BODY
+    assert c.next_event() == Data(data=b"hello")
+
