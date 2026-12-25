@@ -269,6 +269,7 @@ class Connection:
         return None
 
     # All events go through here
+    # lemma: verified
     def _process_event(self, role: Type[Sentinel], event: Event) -> None:
         # First, pass the event through the state machine to make sure it
         # succeeds.

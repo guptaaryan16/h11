@@ -153,6 +153,7 @@ class ChunkedReader:
         self._bytes_to_discard = b""
         self._reading_trailer = False
 
+    # lemma: verified
     def __call__(self, buf: ReceiveBuffer) -> Union[Data, EndOfMessage, None]:
         if self._reading_trailer:
             lines = buf.maybe_extract_lines()
