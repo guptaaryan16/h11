@@ -273,15 +273,21 @@ class Connection:
         # First, pass the event through the state machine to make sure it
         # succeeds.
         old_states = dict(self._cstate.states)
-        if role is CLIENT and type(event) is Request:
-            if event.method == b"CONNECT":
-                self._cstate.process_client_switch_proposal(_SWITCH_CONNECT)
-            if get_comma_header(event.headers, b"upgrade"):
-                self._cstate.process_client_switch_proposal(_SWITCH_UPGRADE)
-        server_switch_event = None
-        if role is SERVER:
-            server_switch_event = self._server_switch_event(event)
-        self._cstate.process_event(role, type(event), server_switch_event)
+        old_proposals = set(self._cstate.pending_switch_proposals)
+        try:
+            if role is CLIENT and type(event) is Request:
+                if event.method == b"CONNECT":
+                    self._cstate.process_client_switch_proposal(_SWITCH_CONNECT)
+                if get_comma_header(event.headers, b"upgrade"):
+                    self._cstate.process_client_switch_proposal(_SWITCH_UPGRADE)
+            server_switch_event = None
+            if role is SERVER:
+                server_switch_event = self._server_switch_event(event)
+            self._cstate.process_event(role, type(event), server_switch_event)
+        except Exception:
+            self._cstate.states = old_states
+            self._cstate.pending_switch_proposals = old_proposals
+            raise
 
         # Then perform the updates triggered by it.
 
