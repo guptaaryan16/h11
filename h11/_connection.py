@@ -270,6 +270,11 @@ class Connection:
 
     # All events go through here
     # lemma: verified
+    # lemma: stateful
+    # lemma: mutates self
+    # Full invariant (needs @raises / @atomic rollback): if process_event raises
+    # LocalProtocolError, auxiliary state (pending_switch_proposals, client state)
+    # must remain unchanged (illegal CONNECT currently leaves _SWITCH_CONNECT set).
     def _process_event(self, role: Type[Sentinel], event: Event) -> None:
         # First, pass the event through the state machine to make sure it
         # succeeds.

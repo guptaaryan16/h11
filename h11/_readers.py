@@ -154,6 +154,12 @@ class ChunkedReader:
         self._reading_trailer = False
 
     # lemma: verified
+    # lemma: stateful
+    # lemma: mutates self
+    # lemma: ensures self._bytes_in_chunk >= 0
+    # Full invariant (needs chunk-invariance / ghost flag): emitting the first
+    # Data of a chunk must set chunk_start=True even if the chunk header arrived
+    # in an earlier read call without body bytes.
     def __call__(self, buf: ReceiveBuffer) -> Union[Data, EndOfMessage, None]:
         if self._reading_trailer:
             lines = buf.maybe_extract_lines()
